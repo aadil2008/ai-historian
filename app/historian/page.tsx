@@ -1,7 +1,8 @@
 'use client';
 import {useState,useEffect} from 'react';
 import {BookOpen,Upload,ArrowUpRight,ArrowLeft,ArrowRight,FileText,Trash2,Download,Library} from 'lucide-react';
-import {Passage,Citation,sample} from '../../lib/historian';
+import type {Passage,Citation} from '../../lib/historian';
+import {sample} from '../../lib/sample';
 import type {GroundedClaim} from '../../lib/historian-grounding';
 import {GroundedResult} from './grounded-result';
 type Doc={id:string;name:string;pages:number;passages:Passage[];selected:boolean};

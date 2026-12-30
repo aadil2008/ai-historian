@@ -7,7 +7,9 @@
 | `app/historian/page.tsx` | PDF extraction, source selection, modes, requests, and JSON export |
 | `app/historian/grounded-result.tsx` | Plain-text claim cards, supporting quotes, and limitations |
 | `app/api/historian/route.ts` | Request validation, retrieval, Groq transport, deadlines, and fallback |
-| `lib/historian.ts` | Lexical retrieval, citation metadata, sample passages, and excerpt fallback |
+| `lib/historian.ts` | Server-side token counts, passage selection, citation metadata, and excerpt fallback |
+| `blood/ranking.blood` | BM25 scoring compiled into `blood/ranking.wasm` |
+| `lib/sample.ts` | Sample passages for the browser |
 | `lib/historian-grounding.ts` | Structured schemas, quote membership, timeline validation, review enforcement, and server-generated limitations |
 | `lib/request-origin.ts` | Browser origin-to-Host guard compatible with Next.js internal routing |
 | `tests/` | Deterministic retrieval and grounding tests |
@@ -16,7 +18,7 @@
 
 1. The browser reads a PDF with PDF.js and splits each page into overlapping passages. Filenames and page numbers remain attached. Nothing is saved to a database.
 2. `POST /api/historian` sends the question, mode, and selected document passages. The route rejects mismatched browser origins and streams at most 1,600,000 body bytes before parsing. Zod validates fields, sizes, and page numbers.
-3. Term-overlap ranking selects at most six passages. Compare mode includes relevant passages from different documents; fewer than two represented documents produces a 422 error. No matches means no provider request.
+3. Search normalizes Unicode to NFC and lowercases text for matching, preserving original passages for quotes. Each distinct query term scores once per matching passage. Blood receives only numeric counts and lengths. BM25 treats each passage as a document, rewards rare terms, limits the influence of repetition and accounts for passage length. Ties preserve input order. Compare mode reserves the best hit per matching document before filling the six slots by score. Fewer than two represented documents in compare mode produces a 422 error when there are matches. No matches means no provider request.
 4. Groq returns structured claims with supporting quote strings and citation markers. The server checks those quotes against the selected passages and requires timeline years to occur in supporting quotes.
 5. A separate Groq request reviews candidate support, including actor, timeframe, attribution, and inference. Missing, duplicate, malformed, or incomplete review results fail closed. Unsupported claims are removed. Some empty-draft paths do not need review.
 6. The server attaches citations, fixed evidence-limit wording, a timestamp, and a random answer ID. If provider calls or validation fail, only labeled original excerpts are returned. The UI renders text rather than model-authored HTML.

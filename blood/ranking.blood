@@ -1,0 +1,28 @@
+namespace historian
+
+/// BM25 contribution for one distinct question term. Each passage is a document
+/// for frequency and length statistics, even if several share a PDF.
+@export("bm25")
+pub fn bm25(count: f64, frequency: f64, passages: f64, length: f64, average: f64) -> f64 {
+    if count <= 0.0 || frequency <= 0.0 || frequency > passages || average <= 0.0 {
+        return 0.0
+    }
+    let k1 = 1.2
+    let b = 0.75
+    let rarity = std.f64.ln((passages + 1.0) / (frequency + 0.5))
+    let penalty = k1 * (1.0 - b + b * length / average)
+    rarity * (count * (k1 + 1.0)) / (count + penalty)
+}
+
+test "rare terms outweigh repeated common ones" {
+    assert bm25(1.0, 1.0, 10.0, 100.0, 100.0) > bm25(20.0, 9.0, 10.0, 100.0, 100.0)
+}
+
+test "shorter passages win for the same number of matches" {
+    assert bm25(2.0, 3.0, 8.0, 50.0, 100.0) > bm25(2.0, 3.0, 8.0, 150.0, 100.0)
+}
+
+test "missing terms and empty collections have no weight" {
+    assert bm25(0.0, 1.0, 2.0, 1.0, 1.0) == 0.0
+    assert bm25(0.0, 0.0, 0.0, 0.0, 0.0) == 0.0
+}

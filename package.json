@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
+    "build:ranking": "cd blood && blood check && blood test && blood lint && blood build historian.bm25 --emit cdylib --target wasm32-unknown-unknown -o ranking.wasm",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",

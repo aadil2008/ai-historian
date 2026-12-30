@@ -2,7 +2,11 @@
 
 ## Automated tests
 
-`npm test` runs 15 deterministic tests: 11 cover retrieval provenance, unrelated questions, fabricated citation markers, comparison source coverage, invented quotes, unsupported years, rejected inferences, incomplete review output, provider failures, missing motives, timeline ordering, and presentation normalization. Four additional tests cover the standalone Next.js browser-origin guard, including public hosts, mismatched hosts/ports, malformed origins, and the unauthenticated no-Origin case. Provider responses are controlled test inputs: these tests validate enforcement logic, not model accuracy.
+`npm test` covers retrieval, citation provenance, quote validation, claim review, timeline ordering, provider failures and the browser-origin guard. Controlled provider responses exercise enforcement logic without measuring model accuracy.
+
+Search tests compare the bundled Blood module to the BM25 formula and exercise the full retrieval path with rare names and dates, repeated terms, Unicode spellings, ties and 600-passage comparisons. In a synthetic nine-passage case, the old ranking excluded the only mention of Moreau and 1848 from the six results. The new ranking places it first. This checks one failure mode and does not measure accuracy across historical collections.
+
+Run `npm run build:ranking` after changing the Blood source. It runs Blood's own tests and checks before rebuilding the module. Run `npm test` afterwards to exercise the rebuilt binary.
 
 `npm run typecheck` checks TypeScript; `npm run build` builds the standalone Next.js app. No real key is needed for these checks.
 

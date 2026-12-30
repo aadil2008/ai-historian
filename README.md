@@ -7,7 +7,7 @@
 ## What it does
 
 - Reads PDFs in the browser with PDF.js; the original PDF files are not uploaded.
-- Retrieves up to six relevant passages using term-overlap ranking.
+- Ranks passages with BM25 in Blood and returns up to six matches. A rare surname or year can outweigh a repeated common word.
 - Uses Groq to draft structured claims, then checks verbatim quotes and asks a separate Groq call to review claim support.
 - Shows accepted claims, evidence limitations, page numbers, and supporting passages.
 - Keeps explicitly dated events in order and undated events separate in timeline mode.
@@ -51,7 +51,21 @@ npm run build
 npm start
 ```
 
-The linked live demo remains hosted as part of the portfolio. Pushing to this GitHub repository does **not** automatically update that separate Sites deployment. The standalone adaptation reads `process.env`; the hosted portfolio uses Cloudflare's server environment binding. Retrieval and grounding logic are shared copies.
+The linked live demo runs separately in the portfolio. This repository's Blood ranking changes apply to the standalone app. Pushing here does **not** automatically update the Sites deployment.
+
+## Rebuilding search
+
+The Node server loads the included `blood/ranking.wasm` once. You can run and deploy the app without installing Blood. Include the module when copying the app to a server and start Node from the project root.
+
+After editing [the scorer](blood/ranking.blood), rebuild it with Blood 0.0.28, a Clang with wasm32 support and `wasm-ld` on PATH. You can also set `BLOOD_WASM_LD` to the linker's absolute path.
+
+```sh
+export PATH="$HOME/.blood/bin:$PATH"
+npm run build:ranking
+npm test
+```
+
+Keep the source and rebuilt WebAssembly file together. Restart the server to load a rebuilt scorer.
 
 ## Checks
 
